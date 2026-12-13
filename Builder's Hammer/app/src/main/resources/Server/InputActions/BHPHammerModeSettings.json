@@ -1,0 +1,20 @@
+{
+  "Keycode": "E",
+  "Name": "keybind.ModeSettings.name",
+  "Interactions": {
+    "Started": {
+      "Interactions": [
+        {
+          "Type": "ItemFilter",
+          "Item IDs": [
+            "*Tool_Hammer_Crude_State_Rotate",
+            "*Tool_Hammer_Iron_State_Rotate",
+            "*Thorium_Builders_Hammer_State_Rotate"
+          ],
+          "Next": "HammerModeSettings"
+        }
+      ]
+    }
+  },
+  "Description": "keybind.ModeSettings.name"
+}

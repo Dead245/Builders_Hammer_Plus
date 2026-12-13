@@ -12,6 +12,7 @@ import buildershammer.Interactions.HammerCycleBlock;
 import buildershammer.Interactions.HammerModeChange;
 import buildershammer.Interactions.HammerModeSettings;
 import buildershammer.Interactions.HammerRotation;
+import buildershammer.Interactions.ItemFilter;
 
 public class BuildersHammer extends JavaPlugin{
     public static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
@@ -37,6 +38,7 @@ public class BuildersHammer extends JavaPlugin{
         this.getCodecRegistry(Interaction.CODEC).register("BuilderModeChange", HammerModeChange.class, HammerModeChange.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("BuilderModeSettings", HammerModeSettings.class, HammerModeSettings.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("AOEBlockSelect", AOEBlockSelection.class, AOEBlockSelection.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("ItemFilter", buildershammer.Interactions.ItemFilter.class, ItemFilter.CODEC);
     }
 
 

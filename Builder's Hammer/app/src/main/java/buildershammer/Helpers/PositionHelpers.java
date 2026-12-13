@@ -8,7 +8,7 @@ import javax.annotation.Nullable;
 import org.joml.Vector3i;
 
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
-import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectAVLTreeMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectSortedMap;
@@ -22,14 +22,14 @@ public class PositionHelpers {
 
     // Could utillize Predicate<Integer> for the filter instead of the filteredBlockIDs in the future if needed for more versatility
 
-    public static List<Vector3i> generateCubePositions(@Nonnull final Vector3i centerPos, final int size, @Nonnull final World world, @Nullable final IntSet filteredBlockIDs){
+    public static List<Vector3i> generateCubePositions(@Nonnull final Vector3i centerPos, final int size, @Nonnull final BlockSection blockSection, @Nullable final IntSet filteredBlockIDs){
         final List<Vector3i> positions = new ObjectArrayList<>();
         // TODO - Swap to Set<>
         for (int dx = -size; dx <= size; dx++) {
             for (int dy = -size; dy <= size; dy++) {
                 for (int dz = -size; dz <= size; dz++) {
                     Vector3i blockPos = new Vector3i(centerPos.x + dx, centerPos.y + dy, centerPos.z + dz);
-                    int blockID = world.getBlock(blockPos);
+                    int blockID = blockSection.get(blockPos.x, blockPos.y, blockPos.z);
 
                     if (blockID == BlockType.EMPTY_ID) {
                         continue;

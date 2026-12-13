@@ -29,6 +29,7 @@ import com.hypixel.hytale.server.core.universe.world.SoundUtil;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.chunk.BlockOperations;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.FillerBlockUtil;
 
@@ -40,13 +41,14 @@ import java.util.logging.Level;
 public class HammerCycleBlock extends SimpleBlockInteraction {
             //Used as one part to register the interaction
     public static final BuilderCodec<HammerCycleBlock> CODEC = BuilderCodec.builder(
-            HammerCycleBlock.class, HammerCycleBlock::new, SimpleBlockInteraction.CODEC
-    ).build();
+            HammerCycleBlock.class, HammerCycleBlock::new, SimpleBlockInteraction.CODEC)
+            .documentation("Cycles the block through its' assigned Block Group. (Builders Hammer+)")
+            .build();
 
     @Override
     protected void interactWithBlock(@Nonnull World world, @Nonnull CommandBuffer<EntityStore> cmdBuffer,
-            @Nonnull InteractionType intType, @Nonnull InteractionContext intContext, @Nullable ItemStack itmStk,
-            @Nonnull Vector3i blockPos, @Nonnull CooldownHandler cooldownHndlr) {
+            @Nonnull InteractionType intType, @Nonnull InteractionContext intContext, @Nullable ItemStack itemStack,
+            @Nonnull ChunkGrid chunkGrid, @Nonnull Vector3i blockPos, @Nonnull CooldownHandler cooldownHandler) {
 
         final var ref = intContext.getEntity();
         //final var store = ref.getStore(); -- Not used but CycleBlockGroupInteraction.java had it so I left it here for now.
@@ -61,7 +63,7 @@ public class HammerCycleBlock extends SimpleBlockInteraction {
                 .log("CycleBlockGroupInteraction requires a Player but was used for: %s", ref);
             return;
         }
-
+        
         final var chunkStore = world.getChunkStore();
         final var chunkStoreStore = chunkStore.getStore();
 
@@ -74,13 +76,13 @@ public class HammerCycleBlock extends SimpleBlockInteraction {
         final var gameplayConfig = world.getGameplayConfig();
         final var worldConfig = gameplayConfig.getWorldConfig();
 
-        final boolean blockBreakingAllowed = worldConfig.isBlockBreakingAllowed();
-        if (!blockBreakingAllowed) return;
-
         // Get the block ID, blockType, and stringID
         int blockID = blockSection.get(blockPos.x, blockPos.y, blockPos.z);
         BlockType blockType = BlockType.getAssetMap().getAsset(blockID);
         String stringID = blockType.getId();
+
+        final boolean blockBreakingAllowed = worldConfig.isBlockBreakingAllowed(blockType);
+        if (!blockBreakingAllowed) return;
 
         BuildersHammer bHammer = BuildersHammer.getInstance();
         boolean permission = bHammer.canEdit(stringID, playerComponent.getGameMode().name(), "Cycle");
@@ -145,9 +147,10 @@ public class HammerCycleBlock extends SimpleBlockInteraction {
     }
 
     @Override
-    protected void simulateInteractWithBlock(@Nonnull InteractionType intType, @Nonnull InteractionContext intContext,
-            @Nullable ItemStack itmStk, @Nonnull World world, @Nonnull Vector3i blockPos) {
-        // Nothing needs to be simulated here
+    protected void simulateInteractWithBlock(@Nonnull InteractionType arg0, @Nonnull InteractionContext arg1,
+            @Nullable ItemStack arg2, @Nonnull World arg3, @Nonnull ChunkGrid arg4, @Nonnull Vector3i arg5) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'simulateInteractWithBlock'");
     }
     
 }

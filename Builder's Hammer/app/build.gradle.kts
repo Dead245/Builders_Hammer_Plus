@@ -17,7 +17,9 @@ repositories {
 }
 
 dependencies {
-    compileOnly(files(property("hytalePrereleaseServerJar")))
+    // 'hytalePrereleaseServerJar' for pre-release server jar, 'hytaleServerJar' for release server jar
+    // These are defined in local gradle.properties and point to the location of the Hytale server jar file.
+    compileOnly(files(property("hytaleServerJar")))
     // Use JUnit Jupiter for testing.
     testImplementation(libs.junit.jupiter)
 
@@ -47,5 +49,5 @@ tasks.named<Test>("test") {
 //change name and version here
 tasks.jar {
     archiveBaseName.set("BuildersHammerPlus")
-    archiveVersion.set("2.0.0")
+    archiveVersion.set("2.1.0")
 }

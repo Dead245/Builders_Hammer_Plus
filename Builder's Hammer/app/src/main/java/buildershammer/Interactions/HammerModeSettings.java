@@ -22,12 +22,14 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.NotificationUtil;
 
+
 //Interaction for changing how a mode of the builders hammer works.
 public class HammerModeSettings extends SimpleInstantInteraction {
     //Used as one part to register the interaction
     public static final BuilderCodec<HammerModeSettings> CODEC = BuilderCodec.builder(
-            HammerModeSettings.class, HammerModeSettings::new, SimpleInstantInteraction.CODEC
-    ).build();
+            HammerModeSettings.class, HammerModeSettings::new, SimpleInstantInteraction.CODEC)
+            .documentation("Changes the settings for the selected mode of the Builders Hammer. (Builders Hammer+)")
+            .build();
 
 
     @Override

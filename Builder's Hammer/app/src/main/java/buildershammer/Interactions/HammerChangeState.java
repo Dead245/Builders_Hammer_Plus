@@ -36,6 +36,7 @@ import com.hypixel.hytale.server.core.universe.world.chunk.BlockChunk;
 import com.hypixel.hytale.server.core.universe.world.chunk.BlockOperations;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
@@ -48,13 +49,14 @@ public class HammerChangeState extends SimpleBlockInteraction {
     
     //Used as one part to register the interaction
     public static final BuilderCodec<HammerChangeState> CODEC = BuilderCodec.builder(
-            HammerChangeState.class, HammerChangeState::new, SimpleBlockInteraction.CODEC
-    ).build();
+            HammerChangeState.class, HammerChangeState::new, SimpleBlockInteraction.CODEC)
+            .documentation("Cycles the selected block through all available states. (Builders Hammer+)")
+            .build();
 
     @Override
     protected void interactWithBlock(@Nonnull World world, @Nonnull CommandBuffer<EntityStore> cmdBuffer,
         @Nonnull InteractionType intType, @Nonnull InteractionContext intCxt, @Nullable ItemStack itmStk,
-        @Nonnull Vector3i blockPos, @Nonnull CooldownHandler cooldownHndlr) {
+        @Nonnull ChunkGrid chunkGrid, @Nonnull Vector3i blockPos, @Nonnull CooldownHandler cooldownHndlr) {
         //BuilderChangeState Interaction
         Ref<EntityStore> userRef = intCxt.getEntity();
         Player playerComponent = cmdBuffer.getComponent(userRef, Player.getComponentType());
@@ -113,7 +115,7 @@ public class HammerChangeState extends SimpleBlockInteraction {
         GameplayConfig gameplayConfig = world.getGameplayConfig();
         WorldConfig worldConfig = gameplayConfig.getWorldConfig();
 
-        boolean blockBreakingAllowed = worldConfig.isBlockBreakingAllowed();
+        boolean blockBreakingAllowed = worldConfig.isBlockBreakingAllowed(blockType);
         if (!blockBreakingAllowed) {
             interactionState.state = InteractionState.Failed;
             return;
@@ -166,10 +168,10 @@ public class HammerChangeState extends SimpleBlockInteraction {
     }
 
     @Override
-    protected void simulateInteractWithBlock(@Nonnull InteractionType intType, @Nonnull InteractionContext intCxt,
-            @Nullable ItemStack itmStk, @Nonnull World world, @Nonnull Vector3i blockPos) {
-                //Needed to be overridden, but not used in this interaction
-                //...What is this for?
+    protected void simulateInteractWithBlock(@Nonnull InteractionType arg0, @Nonnull InteractionContext arg1,
+            @Nullable ItemStack arg2, @Nonnull World arg3, @Nonnull ChunkGrid arg4, @Nonnull Vector3i arg5) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'simulateInteractWithBlock'");
     }
     
 }

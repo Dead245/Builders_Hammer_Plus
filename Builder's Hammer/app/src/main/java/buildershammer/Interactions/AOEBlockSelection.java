@@ -11,6 +11,7 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.validation.Validators;
 import com.hypixel.hytale.component.CommandBuffer;
+import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.protocol.BlockPosition;
 import com.hypixel.hytale.protocol.InteractionState;
 import com.hypixel.hytale.protocol.InteractionType;
@@ -25,6 +26,9 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Roo
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.client.SimpleBlockInteraction;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.operation.OperationsBuilder;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import buildershammer.Helpers.PositionHelpers;
@@ -39,6 +43,7 @@ public class AOEBlockSelection extends SimpleBlockInteraction {
 
     //Used as one part to register the interaction
     public static final BuilderCodec<AOEBlockSelection> CODEC = BuilderCodec.builder(AOEBlockSelection.class, AOEBlockSelection::new, SimpleBlockInteraction.CODEC)
+        .documentation("Selects blocks in a AOE Plane and triggers an interaction on every block selected.")
         .append(new KeyedCodec<>("Size", BuilderCodec.INTEGER),
             (config, value) -> config.size = value,
             config -> config.size)
@@ -85,20 +90,34 @@ public class AOEBlockSelection extends SimpleBlockInteraction {
     @Override
     protected void interactWithBlock(@Nonnull World world, @Nonnull CommandBuffer<EntityStore> cmdBuffer,
             @Nonnull InteractionType intType, @Nonnull InteractionContext intCxt, @Nullable ItemStack itemStk,
-            @Nonnull Vector3i blockPos, @Nonnull CooldownHandler cooldownHdlr) {
+            @Nonnull ChunkGrid chunkGrid, @Nonnull Vector3i blockPos, @Nonnull CooldownHandler cooldownHdlr) {
         // Called once at the start, basically the first run of the interaction.
         // For each tick after this interaction is NotFinished, it calls tick0().
         DynamicMetaStore<Interaction> instanceStore = intCxt.getInstanceStore();
         
         // Calculate the positions and potential rings of the AOE, then set to NotFinished
 
+        //Have to do all this instead of world.getBlock() now
+        int blockID = 0;
+        ChunkStore chunkStore = world.getChunkStore();
+        Ref<ChunkStore> sectionRef = chunkStore.getChunkSectionReferenceAtBlock(blockPos.x, blockPos.y, blockPos.z);
+        BlockSection blockSection;
+        if (sectionRef != null && sectionRef.isValid()) {
+            blockSection = chunkStore.getStore().getComponent(sectionRef, BlockSection.getComponentType());
+            if (blockSection == null) return;
+            blockID = blockSection.get(blockPos.x, blockPos.y, blockPos.z);
+        } else {
+            intCxt.getState().state = InteractionState.Failed;
+            return;
+        }
+
         // TODO - implement different shapes for the positions
         List<Vector3i> positions;
         if (filterBlocks) {
-            positions = PositionHelpers.generateCubePositions(blockPos, this.size, world,  IntSets.singleton(world.getBlock(blockPos)));
+            positions = PositionHelpers.generateCubePositions(blockPos, this.size, blockSection,  IntSets.singleton(blockID));
 
         } else {
-            positions = PositionHelpers.generateCubePositions(blockPos, this.size, world, null);
+            positions = PositionHelpers.generateCubePositions(blockPos, this.size, blockSection, null);
         }
 
         // Get the rings to ripple
@@ -113,7 +132,7 @@ public class AOEBlockSelection extends SimpleBlockInteraction {
         instanceStore.putMetaObject(CURRENT_RING, 0);
 
         // Start the first set of blocks
-        initiateInteractions(world,intCxt,rings.get(0));
+        initiateInteractions(intCxt, rings.get(0));
 
         intCxt.getState().state = InteractionState.NotFinished;
     }
@@ -127,7 +146,6 @@ public class AOEBlockSelection extends SimpleBlockInteraction {
 
         // Continuation point for the interaction, since interactWithBlock() is only for the first run of it.
         // We set the interactionState to NotFinished in interactWithBlock() to end up here:
-        World world = intCxt.getCommandBuffer().getExternalData().getWorld();
         
         var instanceStore = intCxt.getInstanceStore();
 
@@ -180,8 +198,7 @@ public class AOEBlockSelection extends SimpleBlockInteraction {
         if (currentRing < rings.size()) {
             // Start the next ring of interactions if there IS a next ring to do
             instanceStore.putMetaObject(CURRENT_RING,currentRing);
-            world = intCxt.getCommandBuffer().getExternalData().getWorld();
-            initiateInteractions(world, intCxt, rings.get(currentRing));
+            initiateInteractions(intCxt, rings.get(currentRing));
 
             intCxt.getState().state = InteractionState.NotFinished;
             return;
@@ -195,11 +212,11 @@ public class AOEBlockSelection extends SimpleBlockInteraction {
 
     @Override
     protected void simulateInteractWithBlock(@Nonnull InteractionType arg0, @Nonnull InteractionContext arg1,
-            @Nullable ItemStack arg2, @Nonnull World arg3, @Nonnull Vector3i arg4) {}
+            @Nullable ItemStack arg2, @Nonnull World arg3, @Nonnull ChunkGrid arg4, @Nonnull Vector3i arg5) {}
 
 
 
-    public void initiateInteractions(World world, InteractionContext intCxt, List<Vector3i> ring){
+    public void initiateInteractions(InteractionContext intCxt, List<Vector3i> ring){
         var instanceStore = intCxt.getInstanceStore();
 
         if (ring == null) return;
@@ -226,7 +243,7 @@ public class AOEBlockSelection extends SimpleBlockInteraction {
         instanceStore.putMetaObject(FORKED_CHAINS, chains);
     }
 
-    // Pulled straight from RunOnBlockTypesInteraction.java, then replaced the deprecated functions
+    // Pulled from RunOnBlockTypesInteraction.java, then replaced the deprecated functions
     @Override
     public void compile(@Nonnull OperationsBuilder builder) {
         // This interaction handles child interactions via forking at runtime,

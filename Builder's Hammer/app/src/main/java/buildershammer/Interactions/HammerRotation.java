@@ -43,6 +43,7 @@ import com.hypixel.hytale.server.core.universe.world.chunk.BlockOperations;
 import com.hypixel.hytale.server.core.universe.world.chunk.WorldChunk;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockComponentSection;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkGrid;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.FillerBlockUtil;
@@ -57,13 +58,14 @@ public class HammerRotation extends SimpleBlockInteraction {
 
     //Used as one part to register the interaction
     public static final BuilderCodec<HammerRotation> CODEC = BuilderCodec.builder(
-            HammerRotation.class, HammerRotation::new, SimpleBlockInteraction.CODEC
-    ).build();
+            HammerRotation.class, HammerRotation::new, SimpleBlockInteraction.CODEC)
+            .documentation("Rotates selected block depending on selected face. (Builders Hammer+)")
+            .build();
 
     @Override
     protected void interactWithBlock(@Nonnull World world, @Nonnull CommandBuffer<EntityStore> cmdBuffer,
         @Nonnull InteractionType intType, @Nonnull InteractionContext intCxt, @Nullable ItemStack itmStk,
-        @Nonnull Vector3i blockPos, @Nonnull CooldownHandler cooldownHndlr) {
+        @Nonnull ChunkGrid chunkGrid, @Nonnull Vector3i blockPos, @Nonnull CooldownHandler cooldownHndlr) {
         Ref<EntityStore> playerEntityRef = intCxt.getEntity();
         Player playerComponent = cmdBuffer.getComponent(playerEntityRef, Player.getComponentType());
         InteractionSyncData state = intCxt.getState();
@@ -117,11 +119,10 @@ public class HammerRotation extends SimpleBlockInteraction {
             return;
         }
 
-        boolean blockBreakingAllowed = worldConfig.isBlockBreakingAllowed();
+        boolean blockBreakingAllowed = worldConfig.isBlockBreakingAllowed(blockType);
         if (!blockBreakingAllowed) return;
-
-        int blockIndex = world.getBlock(blockPos);
-        BlockType targetBlockType = BlockType.getAssetMap().getAsset(blockIndex);
+        
+        BlockType targetBlockType = BlockType.getAssetMap().getAsset(blockID); //Make sure this update works, using ID instead of index
         if (targetBlockType == null) {
             return;
         }
@@ -244,7 +245,7 @@ public class HammerRotation extends SimpleBlockInteraction {
         }
 
         blockSection.set(blockPos.x, blockPos.y, blockPos.z, 0, 0, 0);
-        FillerBlockUtil.removeFillerBlocksAt(chkStoreStore, blockSection, blockCompSection, blockPos.x, blockPos.y, blockPos.z, blockID, FillerBlockUtil.NO_FILLER,
+        FillerBlockUtil.removeFillerBlocksAt(chkStoreStore, chunkGrid, blockSection, blockCompSection, blockPos.x, blockPos.y, blockPos.z, blockID, FillerBlockUtil.NO_FILLER,
             oldRotation, FillerBlockUtil.ChangeReason.NONE);
         
         List<Vector3i> blocksToOverride = new ArrayList<>();
@@ -296,8 +297,8 @@ public class HammerRotation extends SimpleBlockInteraction {
     } 
     
     @Override
-    protected void simulateInteractWithBlock(@Nonnull InteractionType intType, @Nonnull InteractionContext intCxt,
-            @Nullable ItemStack itmStk, @Nonnull World world, @Nonnull Vector3i blockPos) {
+    protected void simulateInteractWithBlock(@Nonnull InteractionType arg0, @Nonnull InteractionContext arg1,
+            @Nullable ItemStack arg2, @Nonnull World arg3, @Nonnull ChunkGrid arg4, @Nonnull Vector3i arg5) {
                 //Needed to be overridden, but not used in this interaction
             }
 }

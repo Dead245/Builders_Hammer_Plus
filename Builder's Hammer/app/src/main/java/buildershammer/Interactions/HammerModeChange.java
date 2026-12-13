@@ -18,8 +18,9 @@ import buildershammer.Helpers.ModeList;
 public class HammerModeChange extends SimpleInstantInteraction{
     //Used as one part to register the interaction
     public static final BuilderCodec<HammerModeChange> CODEC = BuilderCodec.builder(
-            HammerModeChange.class, HammerModeChange::new, SimpleInstantInteraction.CODEC
-    ).build();
+            HammerModeChange.class, HammerModeChange::new, SimpleInstantInteraction.CODEC)
+            .documentation("Cycles the Builders Hammer through its different modes. (Builders Hammer+)")
+            .build();
 
     @Override
     protected void firstRun(@Nonnull InteractionType intType, @Nonnull InteractionContext intContext,

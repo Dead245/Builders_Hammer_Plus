@@ -81,16 +81,6 @@
           "Interactions": [
             "HammerEquipAnimation"
           ]
-        },
-        "Ability1": {
-          "Interactions": [
-            "HammerModeSwap"
-          ]
-        },
-        "Ability2": {
-          "Interactions": [
-            "HammerModeSettings"
-          ]
         }
       },
       "Variant": true
@@ -119,16 +109,6 @@
           "RequireNewClick": true,
           "Interactions": [
             "HammerRotation"
-          ]
-        },
-        "Ability1": {
-          "Interactions": [
-            "HammerModeSwap"
-          ]
-        },
-        "Ability2": {
-          "Interactions": [
-            "HammerModeSettings"
           ]
         },
         "SwapTo": {
